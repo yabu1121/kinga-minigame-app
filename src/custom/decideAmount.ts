@@ -2,15 +2,10 @@
 export const AMOUNT_STEP = 500;
 export const MAX_AMOUNT = 50_000;
 
-// 小さい子でも頑張れば届く速さ。ここまで叩けば上限の額まで出るようになる
-const FULL_TAPS_PER_SECOND = 3;
-
-export const getFullTaps = (seconds: number): number =>
-  seconds * FULL_TAPS_PER_SECOND;
-
 type Params = {
   taps: number;
-  seconds: number;
+  // この回数まで叩けば、上限の額まで出るようになる
+  fullTaps: number;
   min: number;
   max: number;
   random?: () => number;
@@ -18,7 +13,7 @@ type Params = {
 
 export const decideAmount = ({
   taps,
-  seconds,
+  fullTaps,
   min,
   max,
   random = Math.random,
@@ -26,7 +21,7 @@ export const decideAmount = ({
   if (taps === 0) return 0;
 
   // 叩くほど、下限から上に幅が広がる。上限より上には広がらない
-  const effort = Math.min(taps / getFullTaps(seconds), 1);
+  const effort = Math.min(taps / fullTaps, 1);
   const steps = Math.floor(((max - min) / AMOUNT_STEP) * effort);
 
   // 広がった幅の真ん中ほど出やすく、端ほど出にくい
