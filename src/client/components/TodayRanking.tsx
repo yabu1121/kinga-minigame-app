@@ -1,7 +1,10 @@
+import { CURRENT_VERSION } from "~/gameVersion";
 import { api } from "../api";
 
 export const TodayRanking = () => {
-  const { data, error } = api.ranking.getTopFiveRanking.useQuery();
+  const { data, error } = api.ranking.getTopFiveRanking.useQuery({
+    version: CURRENT_VERSION,
+  });
 
   if (error) {
     return <p className="py-10 text-center">ランキングを読み込めませんでした</p>;

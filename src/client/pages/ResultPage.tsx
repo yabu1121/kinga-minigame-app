@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
+import { CURRENT_VERSION } from "~/gameVersion";
 import { useGameStore } from "~/store/useGameStore";
 import { api } from "../api";
 import { Share } from "../components/Share";
@@ -25,7 +26,7 @@ export const ResultPage = () => {
       toast.error("名前を入力してください");
       return;
     }
-    postScore.mutate({ name: trimmed, score });
+    postScore.mutate({ name: trimmed, score, version: CURRENT_VERSION });
   };
 
   return (

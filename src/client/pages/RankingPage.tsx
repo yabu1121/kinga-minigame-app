@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { CURRENT_VERSION } from "~/gameVersion";
 import { api } from "../api";
 
 const getMedalClass = (index: number) => {
@@ -16,7 +17,9 @@ const formatDate = (iso: string) =>
   });
 
 const RankingList = () => {
-  const { data, error } = api.ranking.getAllRanking.useQuery();
+  const { data, error } = api.ranking.getAllRanking.useQuery({
+    version: CURRENT_VERSION,
+  });
 
   if (error) {
     return <p className="p-10 text-center">ランキングを読み込めませんでした</p>;
@@ -59,7 +62,7 @@ export const RankingPage = () => {
   return (
     <div className="flex min-h-screen flex-col items-center bg-k-dark-white px-4 pt-10 pb-28">
       <h1 className="mb-6 text-2xl font-black text-k-brown">
-        🏮 Kinga ランキング表 🏮
+        🏮 {CURRENT_VERSION}年 お年玉ランキング 🏮
       </h1>
       <div className="w-full max-w-xl rounded-4xl border-2 border-k-brown bg-k-white p-2 shadow-xl">
         <RankingList />

@@ -8,6 +8,13 @@
       "when": 1798607408247,
       "tag": "0000_create_ranking",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798612228954,
+      "tag": "0001_add_version",
+      "breakpoints": true
     }
   ]
 }
