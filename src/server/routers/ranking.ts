@@ -16,10 +16,11 @@ export const RankingRouter = router({
 
   getTopFiveRanking: publicProcedure.query( async ({ ctx }) => {
     const { db } = ctx;
+    const todayStart = startOfTodayInJst();
     return await db
       .select()
       .from(ranking)
-      .where(gte(ranking.created_at, startOfTodayInJst())) 
+      .where(gte(ranking.created_at, todayStart))
       .orderBy(desc(ranking.score))
       .limit(5);
   }),
