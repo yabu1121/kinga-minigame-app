@@ -13,15 +13,15 @@ type Result = {
 
 export const CustomPlayPage = () => {
   const navigate = useNavigate();
-  const { isSet, name, target, spread, seconds, update } = useCustomStore();
+  const { isSet, name, min, max, seconds, update } = useCustomStore();
   const [isStarted, setIsStarted] = useState(false);
   const [result, setResult] = useState<Result>();
 
   const handleFinish = useCallback(
     (taps: number) => {
-      setResult({ taps, amount: decideAmount({ taps, seconds, target, spread }) });
+      setResult({ taps, amount: decideAmount({ taps, seconds, min, max }) });
     },
-    [seconds, target, spread],
+    [seconds, min, max],
   );
 
   const handleNext = () => {

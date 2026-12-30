@@ -1,40 +1,42 @@
-import {
-  AMOUNT_STEP,
-  getAmountRange,
-  type SpreadPercent,
-} from "./amountRange";
+// お札と 500 円玉で渡せるように、500 円刻みにする
+export const AMOUNT_STEP = 500;
+export const MAX_AMOUNT = 50_000;
 
-// 小さい子でも頑張れば届く速さ。これを超えたら「ちゃんと連打した」とみなす
-const PROPER_TAPS_PER_SECOND = 3;
+// 小さい子でも頑張れば届く速さ。ここまで叩けば上限の額まで出るようになる
+const FULL_TAPS_PER_SECOND = 3;
+
+export const getFullTaps = (seconds: number): number =>
+  seconds * FULL_TAPS_PER_SECOND;
 
 type Params = {
   taps: number;
   seconds: number;
-  target: number;
-  spread: SpreadPercent;
+  min: number;
+  max: number;
   random?: () => number;
 };
 
 export const decideAmount = ({
   taps,
   seconds,
-  target,
-  spread,
+  min,
+  max,
   random = Math.random,
 }: Params): number => {
   if (taps === 0) return 0;
 
-  const speed = taps / (seconds * PROPER_TAPS_PER_SECOND);
-  const { min, max } = getAmountRange(target, spread);
+  // 叩くほど、下限から上に幅が広がる。上限より上には広がらない
+  const effort = Math.min(taps / getFullTaps(seconds), 1);
+  const steps = Math.floor(((max - min) / AMOUNT_STEP) * effort);
 
-  // 目安より速いほど、範囲の中で高い額が出やすい。目安の 2 倍で頭打ち
-  const bonus = Math.min(Math.max(speed - 1, 0), 1);
-  const luck = random() ** (1 / (1 + bonus));
-  const choices = (max - min) / AMOUNT_STEP + 1;
-  const drawn = min + Math.floor(luck * choices) * AMOUNT_STEP;
-
-  // 目安に届かなければ、足りない分だけ減らす。1 回でも叩けば 0 円にはしない
-  const effort = Math.min(speed, 1);
-  const amount = Math.round((drawn * effort) / AMOUNT_STEP) * AMOUNT_STEP;
-  return Math.max(AMOUNT_STEP, amount);
+  // 広がった幅の真ん中ほど出やすく、端ほど出にくい
+  const weights = Array.from({ length: steps + 1 }, (_, step) =>
+    Math.min(step + 1, steps + 1 - step),
+  );
+  let rest = random() * weights.reduce((sum, weight) => sum + weight, 0);
+  const picked = weights.findIndex((weight) => {
+    rest -= weight;
+    return rest < 0;
+  });
+  return min + picked * AMOUNT_STEP;
 };

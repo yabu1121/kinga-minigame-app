@@ -1,14 +1,9 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
-import {
-  AMOUNT_STEP,
-  getAmountRange,
-  MAX_TARGET,
-  SPREADS,
-} from "~/custom/amountRange";
+import { AMOUNT_STEP, getFullTaps, MAX_AMOUNT } from "~/custom/decideAmount";
 import { useCustomStore } from "~/store/useCustomStore";
 
-const TARGET_PRESETS = [1000, 3000, 5000, 10000];
+const MAX_PRESETS = [1000, 3000, 5000, 10000];
 const SECONDS = [5, 10, 20];
 
 const Field = ({ label, children }: { label: string; children: ReactNode }) => (
@@ -39,10 +34,48 @@ const ChoiceButton = ({ isSelected, onClick, children }: ChoiceButtonProps) => (
 const stepButtonClass =
   "h-12 w-12 rounded-full bg-k-brown text-2xl font-bold text-k-white disabled:opacity-30";
 
+type AmountStepperProps = {
+  label: string;
+  value: number;
+  lowest: number;
+  highest: number;
+  onChange: (value: number) => void;
+};
+
+const AmountStepper = ({
+  label,
+  value,
+  lowest,
+  highest,
+  onChange,
+}: AmountStepperProps) => (
+  <div className="flex items-center justify-between">
+    <button
+      aria-label={`${label}を500円減らす`}
+      disabled={value <= lowest}
+      onClick={() => onChange(value - AMOUNT_STEP)}
+      className={stepButtonClass}
+    >
+      −
+    </button>
+    <p className="text-[min(9vw,2.25rem)] font-black whitespace-nowrap text-k-light-black">
+      {value.toLocaleString()}
+      <span className="ml-1 text-base">円</span>
+    </p>
+    <button
+      aria-label={`${label}を500円増やす`}
+      disabled={value >= highest}
+      onClick={() => onChange(value + AMOUNT_STEP)}
+      className={stepButtonClass}
+    >
+      ＋
+    </button>
+  </div>
+);
+
 export const CustomPage = () => {
   const navigate = useNavigate();
-  const { name, target, spread, seconds, update } = useCustomStore();
-  const range = getAmountRange(target, spread);
+  const { name, min, max, seconds, update } = useCustomStore();
 
   const handleStart = () => {
     update({ isSet: true, name: name.trim() });
@@ -69,35 +102,22 @@ export const CustomPage = () => {
             />
           </Field>
 
-          <Field label="だいたいいくら？">
-            <div className="mb-3 flex items-center justify-between">
-              <button
-                aria-label="500円減らす"
-                disabled={target <= AMOUNT_STEP}
-                onClick={() => update({ target: target - AMOUNT_STEP })}
-                className={stepButtonClass}
-              >
-                −
-              </button>
-              <p className="text-4xl font-black text-k-light-black">
-                {target.toLocaleString()}
-                <span className="ml-1 text-base">円</span>
-              </p>
-              <button
-                aria-label="500円増やす"
-                disabled={target >= MAX_TARGET}
-                onClick={() => update({ target: target + AMOUNT_STEP })}
-                className={stepButtonClass}
-              >
-                ＋
-              </button>
-            </div>
-            <div className="flex gap-2">
-              {TARGET_PRESETS.map((preset) => (
+          <Field label="最高いくらまで？">
+            <AmountStepper
+              label="最高"
+              value={max}
+              lowest={min}
+              highest={MAX_AMOUNT}
+              onChange={(value) => update({ max: value })}
+            />
+            <div className="mt-3 flex gap-2">
+              {MAX_PRESETS.map((preset) => (
                 <ChoiceButton
                   key={preset}
-                  isSelected={target === preset}
-                  onClick={() => update({ target: preset })}
+                  isSelected={max === preset}
+                  onClick={() =>
+                    update({ max: preset, min: Math.min(min, preset) })
+                  }
                 >
                   {preset.toLocaleString()}
                 </ChoiceButton>
@@ -105,18 +125,14 @@ export const CustomPage = () => {
             </div>
           </Field>
 
-          <Field label="金額のはば">
-            <div className="flex gap-2">
-              {SPREADS.map(({ label, percent }) => (
-                <ChoiceButton
-                  key={percent}
-                  isSelected={spread === percent}
-                  onClick={() => update({ spread: percent })}
-                >
-                  {label}
-                </ChoiceButton>
-              ))}
-            </div>
+          <Field label="最低いくらから？">
+            <AmountStepper
+              label="最低"
+              value={min}
+              lowest={AMOUNT_STEP}
+              highest={max}
+              onChange={(value) => update({ min: value })}
+            />
           </Field>
 
           <Field label="連打する時間">
@@ -134,10 +150,12 @@ export const CustomPage = () => {
           </Field>
 
           <p className="rounded-2xl bg-k-light-white py-4 text-center font-bold text-k-brown">
-            ちゃんと連打したら
-            <br />
             <span className="text-xl text-k-red">
-              {range.min.toLocaleString()}〜{range.max.toLocaleString()}円
+              最高でも{max.toLocaleString()}円です
+            </span>
+            <br />
+            <span className="text-sm">
+              {getFullTaps(seconds)}回たたけば、最高額が出るかも
             </span>
             <br />
             <span className="text-sm">連打しないと0円です</span>
