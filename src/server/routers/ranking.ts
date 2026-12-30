@@ -2,6 +2,7 @@ import { desc, gte } from "drizzle-orm";
 import { publicProcedure, router } from "../trpc";
 import { ranking } from "~/db/schema";
 import z from "zod";
+import { startOfTodayInJst } from "~/server/startOfTodayInJst";
 
 export const RankingRouter = router({
   
@@ -15,12 +16,10 @@ export const RankingRouter = router({
 
   getTopFiveRanking: publicProcedure.query( async ({ ctx }) => {
     const { db } = ctx;
-    const today = new Date();
-    today.setHours(0,0,0,0);
     return await db
       .select()
       .from(ranking)
-      .where(gte(ranking.created_at, today)) 
+      .where(gte(ranking.created_at, startOfTodayInJst())) 
       .orderBy(desc(ranking.score))
       .limit(5);
   }),
