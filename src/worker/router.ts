@@ -1,7 +1,7 @@
 import { desc, gte } from "drizzle-orm";
 import { z } from "zod";
-import { startOfTodayInJst } from "~/server/startOfTodayInJst";
 import { ranking } from "./db/schema";
+import { startOfTodayInJst } from "./startOfTodayInJst";
 import { publicProcedure, router } from "./trpc";
 
 // 1 秒 20 回を 10 秒続けても平均 4 万円弱なので、余裕を見て 10 万円まで
