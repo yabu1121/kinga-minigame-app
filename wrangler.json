@@ -11,7 +11,14 @@
     {
       "binding": "DB",
       "database_name": "kinga",
+      "database_id": "46ecd771-78ec-4b97-a438-410892db78be",
       "migrations_dir": "drizzle"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "kinga.y4bu.net",
+      "custom_domain": true
     }
   ],
   "workers_dev": false,
