@@ -1,16 +1,11 @@
 import { describe, expect, it } from "vitest";
-import {
-  AMOUNT_STEP,
-  decideAmount,
-  getFullTaps,
-  MAX_AMOUNT,
-} from "./decideAmount";
+import { AMOUNT_STEP, decideAmount, MAX_AMOUNT } from "./decideAmount";
 
 // Math.random は 1 を返さないので、1 の手前までを試す
 const LUCKS = [0, 0.25, 0.5, 0.75, 1 - Number.EPSILON / 2];
 const LUCKIEST = 1 - Number.EPSILON / 2;
 
-const base = { seconds: 10, min: 1000, max: 3000 };
+const base = { fullTaps: 30, min: 1000, max: 3000 };
 
 const average = (taps: number) => {
   const draws = 900;
@@ -36,7 +31,7 @@ describe("decideAmount", () => {
           for (const luck of LUCKS) {
             const amount = decideAmount({
               taps,
-              seconds: 10,
+              fullTaps: 30,
               min,
               max,
               random: () => luck,
@@ -61,12 +56,12 @@ describe("decideAmount", () => {
     expect(highest(99)).toBe(3000);
   });
 
-  it("reaches the upper limit exactly at the shown tap count", () => {
-    for (const seconds of [5, 10, 20]) {
+  it("reaches the upper limit exactly at the chosen tap count", () => {
+    for (const fullTaps of [5, 15, 30, 100, 300]) {
       const highest = (taps: number) =>
-        decideAmount({ ...base, seconds, taps, random: () => LUCKIEST });
-      expect(highest(getFullTaps(seconds))).toBe(3000);
-      expect(highest(getFullTaps(seconds) - 1)).toBeLessThan(3000);
+        decideAmount({ ...base, fullTaps, taps, random: () => LUCKIEST });
+      expect(highest(fullTaps)).toBe(3000);
+      expect(highest(fullTaps - 1)).toBeLessThan(3000);
     }
   });
 
@@ -77,12 +72,5 @@ describe("decideAmount", () => {
   it("averages to the middle after full tapping", () => {
     expect(average(30)).toBeCloseTo(2000);
     expect(average(99)).toBeCloseTo(2000);
-  });
-
-  it("needs taps in proportion to the length", () => {
-    const highest = (seconds: number) =>
-      decideAmount({ ...base, seconds, taps: 15, random: () => LUCKIEST });
-    expect(highest(5)).toBe(3000);
-    expect(highest(10)).toBe(2000);
   });
 });

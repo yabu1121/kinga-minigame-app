@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
-import { AMOUNT_STEP, getFullTaps, MAX_AMOUNT } from "~/custom/decideAmount";
+import { AMOUNT_STEP, MAX_AMOUNT } from "~/custom/decideAmount";
 import { useCustomStore } from "~/store/useCustomStore";
 
 const MAX_PRESETS = [1000, 3000, 5000, 10000];
 const SECONDS = [5, 10, 20];
+const TAPS_STEP = 5;
+const MAX_TAPS = 300;
 
 const Field = ({ label, children }: { label: string; children: ReactNode }) => (
   <section>
@@ -34,38 +36,42 @@ const ChoiceButton = ({ isSelected, onClick, children }: ChoiceButtonProps) => (
 const stepButtonClass =
   "h-12 w-12 rounded-full bg-k-brown text-2xl font-bold text-k-white disabled:opacity-30";
 
-type AmountStepperProps = {
+type StepperProps = {
   label: string;
   value: number;
+  unit: string;
+  step: number;
   lowest: number;
   highest: number;
   onChange: (value: number) => void;
 };
 
-const AmountStepper = ({
+const Stepper = ({
   label,
   value,
+  unit,
+  step,
   lowest,
   highest,
   onChange,
-}: AmountStepperProps) => (
+}: StepperProps) => (
   <div className="flex items-center justify-between">
     <button
-      aria-label={`${label}を500円減らす`}
+      aria-label={`${label}を${step}${unit}減らす`}
       disabled={value <= lowest}
-      onClick={() => onChange(value - AMOUNT_STEP)}
+      onClick={() => onChange(value - step)}
       className={stepButtonClass}
     >
       −
     </button>
     <p className="text-[min(9vw,2.25rem)] font-black whitespace-nowrap text-k-light-black">
       {value.toLocaleString()}
-      <span className="ml-1 text-base">円</span>
+      <span className="ml-1 text-base">{unit}</span>
     </p>
     <button
-      aria-label={`${label}を500円増やす`}
+      aria-label={`${label}を${step}${unit}増やす`}
       disabled={value >= highest}
-      onClick={() => onChange(value + AMOUNT_STEP)}
+      onClick={() => onChange(value + step)}
       className={stepButtonClass}
     >
       ＋
@@ -75,7 +81,17 @@ const AmountStepper = ({
 
 export const CustomPage = () => {
   const navigate = useNavigate();
-  const { name, min, max, seconds, update } = useCustomStore();
+  const { name, min, max, seconds, fullTaps, update } = useCustomStore();
+
+  // 時間を変えても叩く速さが変わらないように、最大連打数も合わせる
+  const handleSecondsChange = (next: number) => {
+    const taps = (fullTaps * next) / seconds;
+    const rounded = Math.round(taps / TAPS_STEP) * TAPS_STEP;
+    update({
+      seconds: next,
+      fullTaps: Math.min(Math.max(rounded, TAPS_STEP), MAX_TAPS),
+    });
+  };
 
   const handleStart = () => {
     update({ isSet: true, name: name.trim() });
@@ -103,9 +119,11 @@ export const CustomPage = () => {
           </Field>
 
           <Field label="最高いくらまで？">
-            <AmountStepper
+            <Stepper
               label="最高"
               value={max}
+              unit="円"
+              step={AMOUNT_STEP}
               lowest={min}
               highest={MAX_AMOUNT}
               onChange={(value) => update({ max: value })}
@@ -126,9 +144,11 @@ export const CustomPage = () => {
           </Field>
 
           <Field label="最低いくらから？">
-            <AmountStepper
+            <Stepper
               label="最低"
               value={min}
+              unit="円"
+              step={AMOUNT_STEP}
               lowest={AMOUNT_STEP}
               highest={max}
               onChange={(value) => update({ min: value })}
@@ -141,12 +161,27 @@ export const CustomPage = () => {
                 <ChoiceButton
                   key={value}
                   isSelected={seconds === value}
-                  onClick={() => update({ seconds: value })}
+                  onClick={() => handleSecondsChange(value)}
                 >
                   {value}秒
                 </ChoiceButton>
               ))}
             </div>
+          </Field>
+
+          <Field label="最大連打数は？">
+            <Stepper
+              label="最大連打数"
+              value={fullTaps}
+              unit="回"
+              step={TAPS_STEP}
+              lowest={TAPS_STEP}
+              highest={MAX_TAPS}
+              onChange={(value) => update({ fullTaps: value })}
+            />
+            <p className="mt-2 text-center text-sm font-bold text-k-brown">
+              1秒に{Math.round((fullTaps / seconds) * 10) / 10}回のペース
+            </p>
           </Field>
 
           <p className="rounded-2xl bg-k-light-white py-4 text-center font-bold text-k-brown">
@@ -155,7 +190,7 @@ export const CustomPage = () => {
             </span>
             <br />
             <span className="text-sm">
-              {getFullTaps(seconds)}回たたけば、最高額が出るかも
+              {fullTaps}回たたけば、最高額が出るかも
             </span>
             <br />
             <span className="text-sm">連打しないと0円です</span>
