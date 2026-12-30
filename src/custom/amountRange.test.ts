@@ -21,7 +21,7 @@ describe("getAmountRange", () => {
     },
   );
 
-  it("never returns zero yen", () => {
+  it("never offers zero yen for proper tapping", () => {
     expect(getAmountRange(500, 50).min).toBe(500);
   });
 

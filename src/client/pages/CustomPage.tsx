@@ -128,11 +128,13 @@ export const CustomPage = () => {
           </Field>
 
           <p className="rounded-2xl bg-k-light-white py-4 text-center font-bold text-k-brown">
+            ちゃんと連打したら
+            <br />
             <span className="text-xl text-k-red">
               {range.min.toLocaleString()}〜{range.max.toLocaleString()}円
             </span>
             <br />
-            のどれかに決まります
+            <span className="text-sm">連打しないと0円です</span>
           </p>
 
           <Link

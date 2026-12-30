@@ -16,6 +16,7 @@ export type AmountRange = {
   max: number;
 };
 
+// ちゃんと連打したときに出る額の範囲
 export const getAmountRange = (
   target: number,
   percent: SpreadPercent,
