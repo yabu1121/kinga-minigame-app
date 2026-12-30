@@ -56,7 +56,8 @@ const ResultPage = () => {
             </label>
             <input
               type="text"
-              placeholder="お名前"
+              placeholder="お名前（10文字まで）"
+              maxLength={10}
               className="w-full px-4 py-3 rounded-lg border-2 border-k-brown/20 bg-k-dark-white outline-none focus:border-k-red transition-all text-k-black placeholder:text-k-light-black/30"
               ref={formNameRef}
               id="name"

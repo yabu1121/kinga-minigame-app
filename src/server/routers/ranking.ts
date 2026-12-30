@@ -31,7 +31,7 @@ export const RankingRouter = router({
   postScore: publicProcedure
   .input(
     z.object({
-      name: z.string().min(1, "名前を入力してください"),
+      name: z.string().min(1, "名前を入力してください").max(10, "名前は10文字までです"),
       score: z.number().nonnegative().max(MAX_SCORE), // nonnegative: 非負
     })
   )
