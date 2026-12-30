@@ -203,7 +203,7 @@ export const CustomPage = () => {
             </span>
             <br />
             <span className="text-sm">
-              {fullTaps}回たたけば、最高額が出るかも
+              {fullTaps}回たたくと、最高額になります
             </span>
             <br />
             <span className="text-sm">連打しないと0円です</span>

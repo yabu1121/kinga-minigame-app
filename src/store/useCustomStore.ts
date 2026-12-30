@@ -7,7 +7,7 @@ type CustomSettings = {
   min: number;
   max: number;
   seconds: number;
-  // 最高の額まで出るようになる回数
+  // 最高の額になる回数
   fullTaps: number;
 };
 

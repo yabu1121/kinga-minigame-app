@@ -4,34 +4,17 @@ export const MAX_AMOUNT = 50_000;
 
 type Params = {
   taps: number;
-  // この回数まで叩けば、上限の額まで出るようになる
+  // この回数まで叩けば、最高の額になる
   fullTaps: number;
   min: number;
   max: number;
-  random?: () => number;
 };
 
-export const decideAmount = ({
-  taps,
-  fullTaps,
-  min,
-  max,
-  random = Math.random,
-}: Params): number => {
+// 運は使わない。多く叩いた子の額が、少なく叩いた子より低くならないようにする
+export const decideAmount = ({ taps, fullTaps, min, max }: Params): number => {
   if (taps === 0) return 0;
 
-  // 叩くほど、下限から上に幅が広がる。上限より上には広がらない
-  const effort = Math.min(taps / fullTaps, 1);
-  const steps = Math.floor(((max - min) / AMOUNT_STEP) * effort);
-
-  // 広がった幅の真ん中ほど出やすく、端ほど出にくい
-  const weights = Array.from({ length: steps + 1 }, (_, step) =>
-    Math.min(step + 1, steps + 1 - step),
-  );
-  let rest = random() * weights.reduce((sum, weight) => sum + weight, 0);
-  const picked = weights.findIndex((weight) => {
-    rest -= weight;
-    return rest < 0;
-  });
-  return min + picked * AMOUNT_STEP;
+  const steps = (max - min) / AMOUNT_STEP;
+  const reached = Math.min(Math.floor((steps * taps) / fullTaps), steps);
+  return min + reached * AMOUNT_STEP;
 };
