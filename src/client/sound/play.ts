@@ -3,8 +3,7 @@ import type { Note } from "./sounds";
 
 let output: { context: AudioContext; destination: AudioNode } | undefined;
 
-// ブラウザは、画面を押したときにしか音を許可しない。遊び始めるボタンで呼ぶ
-export const unlockSound = () => {
+const unlockSound = () => {
   if (!output) {
     const context = new AudioContext();
     // 連打で音が重なっても割れないように、大きい音を抑える
@@ -13,6 +12,12 @@ export const unlockSound = () => {
     output = { context, destination: limiter };
   }
   void output.context.resume();
+};
+
+// ブラウザは、画面を押したときにしか音を許可しない。
+// どの画面から遊び始めても鳴るように、画面のどこを押しても許可をもらう
+export const unlockSoundOnClick = () => {
+  document.addEventListener("click", unlockSound, { capture: true });
 };
 
 export const playSound = (notes: Note[]) => {
