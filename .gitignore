@@ -13,11 +13,6 @@
 /prisma/db.sqlite-journal
 db.sqlite
 
-# next.js
-/.next/
-/out/
-next-env.d.ts
-
 # production
 /build
 
@@ -36,9 +31,6 @@ yarn-error.log*
 .env
 .env*.local
 .env*.production
-
-# vercel
-.vercel
 
 # vite / cloudflare
 /dist/
