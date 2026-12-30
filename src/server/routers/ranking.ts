@@ -14,7 +14,8 @@ export const RankingRouter = router({
     return await db
       .select()
       .from(ranking)
-      .orderBy(desc(ranking.score));
+      .orderBy(desc(ranking.score))
+      .limit(100);
   }),
 
   getTopFiveRanking: publicProcedure.query( async ({ ctx }) => {
