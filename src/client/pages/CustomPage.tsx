@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { AMOUNT_STEP, MAX_AMOUNT } from "~/custom/decideAmount";
 import { useCustomStore } from "~/store/useCustomStore";
+import { useSoundStore } from "~/store/useSoundStore";
 
 const MAX_PRESETS = [1000, 3000, 5000, 10000];
 const SECONDS = [5, 10, 20];
@@ -81,6 +82,7 @@ const Stepper = ({
 
 export const CustomPage = () => {
   const navigate = useNavigate();
+  const { isOn, setIsOn } = useSoundStore();
   const { name, min, max, seconds, fullTaps, update } = useCustomStore();
 
   // 時間を変えても叩く速さが変わらないように、最大連打数も合わせる
@@ -182,6 +184,17 @@ export const CustomPage = () => {
             <p className="mt-2 text-center text-sm font-bold text-k-brown">
               1秒に{Math.round((fullTaps / seconds) * 10) / 10}回のペース
             </p>
+          </Field>
+
+          <Field label="音">
+            <div className="flex gap-2">
+              <ChoiceButton isSelected={isOn} onClick={() => setIsOn(true)}>
+                あり
+              </ChoiceButton>
+              <ChoiceButton isSelected={!isOn} onClick={() => setIsOn(false)}>
+                なし
+              </ChoiceButton>
+            </div>
           </Field>
 
           <p className="rounded-2xl bg-k-light-white py-4 text-center font-bold text-k-brown">

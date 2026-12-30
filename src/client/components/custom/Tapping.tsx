@@ -6,6 +6,8 @@ import {
   type PointerEvent,
 } from "react";
 import { toast } from "sonner";
+import { playSound } from "../../sound/play";
+import { COUNT, createTapSound, FINISH, START } from "../../sound/sounds";
 
 type Popup = {
   id: number;
@@ -30,6 +32,10 @@ export const Tapping = ({ seconds, onFinish }: Props) => {
   const isFinished = timeLeft === 0;
 
   useEffect(() => {
+    playSound(countdown > 0 ? COUNT : START);
+  }, [countdown]);
+
+  useEffect(() => {
     if (isFinished) return;
     const timer = setTimeout(() => {
       if (isReady) setCountdown(countdown - 1);
@@ -41,6 +47,7 @@ export const Tapping = ({ seconds, onFinish }: Props) => {
   useEffect(() => {
     if (!isFinished) return;
     toast("おしまい!!");
+    playSound(FINISH);
     const timer = setTimeout(() => onFinish(taps), 2000);
     return () => clearTimeout(timer);
   }, [isFinished, taps, onFinish]);
@@ -54,6 +61,7 @@ export const Tapping = ({ seconds, onFinish }: Props) => {
       y: event.clientY,
       flyX: `${Math.random() * 200 - 100}px`,
     };
+    playSound(createTapSound(taps));
     setTaps((prev) => prev + 1);
     setPopups((prev) => [...prev, popup]);
     setTimeout(() => {

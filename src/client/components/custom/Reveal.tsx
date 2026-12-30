@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { playSound } from "../../sound/play";
+import { CELEBRATION, createDrumRoll, NO_MONEY } from "../../sound/sounds";
 import { HoldButton } from "./HoldButton";
 
 const SUSPENSE_MS = 2000;
@@ -14,9 +16,13 @@ export const Reveal = ({ name, taps, amount, onNext }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsOpen(true), SUSPENSE_MS);
+    playSound(createDrumRoll(SUSPENSE_MS / 1000));
+    const timer = setTimeout(() => {
+      setIsOpen(true);
+      playSound(amount > 0 ? CELEBRATION : NO_MONEY);
+    }, SUSPENSE_MS);
     return () => clearTimeout(timer);
-  }, []);
+  }, [amount]);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-k-light-white p-4">
