@@ -29,6 +29,13 @@ export const ChoicePage = () => {
           >
             ゲーム開始
           </Link>
+          <Link
+            to="/custom"
+            className="flex w-full flex-col items-center rounded-2xl bg-k-green py-3 font-bold text-k-dark-white shadow-lg transition-all active:scale-95"
+          >
+            <span className="text-xl font-black">カスタムモード</span>
+            <span className="text-sm">連打で本当のお年玉を決める</span>
+          </Link>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Link to="/ranking" className={subLinkClass}>
               ランキングをもっと見る
