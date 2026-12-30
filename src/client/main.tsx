@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import "~/styles/globals.css";
 import { ApiProvider } from "./ApiProvider";
 import { ChoicePage } from "./pages/ChoicePage";
+import { CustomPage } from "./pages/CustomPage";
 import { GamePage } from "./pages/GamePage";
 import { HowToPage } from "./pages/HowToPage";
 import { RankingPage } from "./pages/RankingPage";
@@ -24,6 +25,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/game/share" element={<SharePage />} />
           <Route path="/ranking" element={<RankingPage />} />
           <Route path="/howto" element={<HowToPage />} />
+          <Route path="/custom" element={<CustomPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
