@@ -6,6 +6,8 @@ import "~/styles/globals.css";
 import { ApiProvider } from "./ApiProvider";
 import { ChoicePage } from "./pages/ChoicePage";
 import { GamePage } from "./pages/GamePage";
+import { HowToPage } from "./pages/HowToPage";
+import { RankingPage } from "./pages/RankingPage";
 import { ResultPage } from "./pages/ResultPage";
 import { SharePage } from "./pages/SharePage";
 import { TopPage } from "./pages/TopPage";
@@ -20,6 +22,8 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/game" element={<GamePage />} />
           <Route path="/game/result" element={<ResultPage />} />
           <Route path="/game/share" element={<SharePage />} />
+          <Route path="/ranking" element={<RankingPage />} />
+          <Route path="/howto" element={<HowToPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
