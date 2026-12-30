@@ -4,6 +4,9 @@ import { ranking } from "~/db/schema";
 import z from "zod";
 import { startOfTodayInJst } from "~/server/startOfTodayInJst";
 
+// 1 秒 20 回を 10 秒続けても平均 4 万円弱なので、余裕を見て 10 万円まで
+const MAX_SCORE = 100_000;
+
 export const RankingRouter = router({
   
   getAllRanking: publicProcedure.query(async ({ ctx }) => {
@@ -29,7 +32,7 @@ export const RankingRouter = router({
   .input(
     z.object({
       name: z.string().min(1, "名前を入力してください"),
-      score: z.number().nonnegative(), // nonnegative: 非負
+      score: z.number().nonnegative().max(MAX_SCORE), // nonnegative: 非負
     })
   )
   .mutation( async ({ctx, input}) => {
