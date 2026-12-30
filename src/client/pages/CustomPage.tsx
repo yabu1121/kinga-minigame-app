@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import {
   AMOUNT_STEP,
   getAmountRange,
@@ -40,8 +40,14 @@ const stepButtonClass =
   "h-12 w-12 rounded-full bg-k-brown text-2xl font-bold text-k-white disabled:opacity-30";
 
 export const CustomPage = () => {
+  const navigate = useNavigate();
   const { name, target, spread, seconds, update } = useCustomStore();
   const range = getAmountRange(target, spread);
+
+  const handleStart = () => {
+    update({ isSet: true, name: name.trim() });
+    void navigate("/custom/play");
+  };
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-k-light-white p-4">
@@ -136,6 +142,13 @@ export const CustomPage = () => {
             <br />
             <span className="text-sm">連打しないと0円です</span>
           </p>
+
+          <button
+            onClick={handleStart}
+            className="w-full rounded-full border-b-4 border-k-dark-red bg-k-red py-4 text-lg font-bold text-k-yellow shadow-lg active:scale-95"
+          >
+            決定して子どもに渡す
+          </button>
 
           <Link
             to="/choice"
