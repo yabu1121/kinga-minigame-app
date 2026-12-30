@@ -38,3 +38,24 @@
   --fly-y-peak: -50px;
   --fly-y-end: 150px;
 }
+
+/* 左から 1 文字ずつ見せる。17 は「アソバナイと新年が始まらないアプリ」の文字数 */
+@keyframes typing {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.animate-typing {
+  display: inline-block;
+  animation: typing 2s steps(17) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-typing {
+    animation: none;
+  }
+}
