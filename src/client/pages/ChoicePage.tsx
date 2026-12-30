@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { CURRENT_VERSION } from "~/gameVersion";
 import { TodayRanking } from "../components/TodayRanking";
 
 const subLinkClass =
@@ -10,11 +11,12 @@ export const ChoicePage = () => {
       <img src="/image/fuji.png" alt="" className="-mb-3 w-32" />
       <div className="w-full max-w-lg overflow-hidden rounded-[2.5rem] border-b-8 border-k-brown/20 bg-k-white shadow-2xl">
         <div className="border-b-2 border-dashed border-k-brown/10 bg-k-light-white p-6">
-          <h2 className="mb-4 flex items-center justify-center gap-2 text-xl font-black tracking-widest text-k-brown">
+          <h2 className="flex items-center justify-center gap-2 text-lg font-black text-k-brown">
             <span className="text-k-red">◆</span>
-            今日のランキング
+            {CURRENT_VERSION}年 お年玉ランキング
             <span className="text-k-red">◆</span>
           </h2>
+          <p className="mb-3 text-center text-sm text-k-brown">今日の上位5人</p>
           <div className="min-h-50 rounded-2xl bg-white p-4 shadow-inner">
             <TodayRanking />
           </div>

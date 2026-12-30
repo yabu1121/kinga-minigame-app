@@ -1,0 +1,1 @@
+ALTER TABLE `ranking` ADD `version` integer DEFAULT 2026 NOT NULL;
