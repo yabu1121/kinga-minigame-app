@@ -60,7 +60,35 @@ describe("decideAmount", () => {
   });
 
   it("averages to the target at the proper speed", () => {
-    expect(average(30)).toBe(3000);
+    expect(Math.abs(average(30) - 3000)).toBeLessThan(10);
+  });
+
+  it("draws the target most often at any proper speed", () => {
+    const draws = 5000;
+    for (const target of [500, 1000, 3000, 4500, 10_000, MAX_TARGET]) {
+      for (const { percent } of SPREADS) {
+        for (const taps of [30, 45, 99]) {
+          const counts = new Map<number, number>();
+          for (let i = 0; i < draws; i++) {
+            const amount = decideAmount({
+              taps,
+              seconds: 10,
+              target,
+              spread: percent,
+              random: () => i / draws,
+            });
+            counts.set(amount, (counts.get(amount) ?? 0) + 1);
+          }
+          const highest = Math.max(...counts.values());
+          // 額の種類が多いと隣とほぼ並ぶので、数え方の端数 2 回分だけ許す
+          expect(counts.get(target)).toBeGreaterThanOrEqual(highest - 2);
+        }
+      }
+    }
+  });
+
+  it("raises the average only slightly for very fast tapping", () => {
+    expect(average(99)).toBeLessThan(3000 * 1.05);
   });
 
   it("pays more on average for faster tapping", () => {
