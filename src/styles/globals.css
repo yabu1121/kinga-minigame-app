@@ -59,3 +59,85 @@
     animation: none;
   }
 }
+
+/* カスタムモードで子どもに見せる画面の動き */
+@keyframes sway {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+
+.animate-sway {
+  animation: sway 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes shake {
+  from {
+    transform: translate(-6px, 4px) rotate(-5deg);
+  }
+  to {
+    transform: translate(6px, -4px) rotate(5deg) scale(1.08);
+  }
+}
+
+.animate-shake {
+  animation: shake 0.08s linear infinite alternate;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.2);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-pop {
+  animation: pop 0.4s ease-out both;
+}
+
+@keyframes coin {
+  40% {
+    opacity: 1;
+    transform: translate(calc(var(--fly-x) * 0.6), var(--fly-y));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fly-x), 160px);
+  }
+}
+
+.animate-coin {
+  animation: coin 0.7s ease-out both;
+}
+
+@keyframes confetti {
+  to {
+    transform: translateY(110dvh) rotate(720deg);
+  }
+}
+
+.animate-confetti {
+  animation: confetti 3s linear infinite;
+}
+
+@keyframes sunburst {
+  from {
+    transform: translate(-50%, -50%);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.sunburst {
+  background: repeating-conic-gradient(#e34234 0 10deg, transparent 10deg 20deg);
+  animation: sunburst 40s linear infinite;
+}
