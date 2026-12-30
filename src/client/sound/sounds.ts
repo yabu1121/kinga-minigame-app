@@ -63,6 +63,9 @@ export const createTapSound = (taps: number): Note[] => {
   ];
 };
 
+// 通常モードで +2000 が出たとき
+export const JACKPOT: Note[] = [...bell(0, 1175, 0.5), ...bell(0.08, 1568, 0.9)];
+
 // 発表の前の太鼓。だんだん速く、大きくする
 export const createDrumRoll = (seconds: number): Note[] => {
   const notes: Note[] = [];

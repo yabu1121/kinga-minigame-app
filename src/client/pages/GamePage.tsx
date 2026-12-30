@@ -8,6 +8,15 @@ import {
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useGameStore } from "~/store/useGameStore";
+import { playSound } from "../sound/play";
+import {
+  CELEBRATION,
+  COUNT,
+  createTapSound,
+  FINISH,
+  JACKPOT,
+  START,
+} from "../sound/sounds";
 
 type Popup = {
   id: number;
@@ -43,6 +52,10 @@ export const GamePage = () => {
   const isFinished = timeLeft === 0;
 
   useEffect(() => {
+    playSound(countdown > 0 ? COUNT : START);
+  }, [countdown]);
+
+  useEffect(() => {
     if (isFinished) return;
     const timer = setTimeout(() => {
       if (isReady) setCountdown(countdown - 1);
@@ -54,8 +67,12 @@ export const GamePage = () => {
   useEffect(() => {
     if (!isFinished) return;
     toast("終了!!");
+    playSound(FINISH);
     setResult(yen, clicks);
-    const timer = setTimeout(() => void navigate("/game/result"), 2000);
+    const timer = setTimeout(() => {
+      if (yen > 0) playSound(CELEBRATION);
+      void navigate("/game/result");
+    }, 2000);
     return () => clearTimeout(timer);
   }, [isFinished, yen, clicks, setResult, navigate]);
 
@@ -70,6 +87,8 @@ export const GamePage = () => {
       flyX: `${Math.random() * 200 - 100}px`,
       amount: getRandomAmount(),
     };
+    playSound(createTapSound(clicks));
+    if (popup.amount === 2000) playSound(JACKPOT);
     setYen((prev) => prev + popup.amount);
     setClicks((prev) => prev + 1);
     setPopups((prev) => [...prev, popup]);

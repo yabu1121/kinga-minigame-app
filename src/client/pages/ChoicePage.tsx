@@ -1,11 +1,14 @@
 import { Link } from "react-router";
 import { CURRENT_VERSION } from "~/gameVersion";
+import { useSoundStore } from "~/store/useSoundStore";
 import { TodayRanking } from "../components/TodayRanking";
 
 const subLinkClass =
   "flex items-center justify-center rounded-xl bg-k-brown px-4 py-3 font-bold text-k-light-white transition-colors hover:bg-k-light-black";
 
 export const ChoicePage = () => {
+  const { isOn, setIsOn } = useSoundStore();
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-k-dark-white p-4">
       <img src="/image/fuji.png" alt="" className="-mb-3 w-32" />
@@ -44,6 +47,12 @@ export const ChoicePage = () => {
               遊び方
             </Link>
           </div>
+          <button
+            onClick={() => setIsOn(!isOn)}
+            className="block w-full text-center text-sm font-bold text-k-brown"
+          >
+            音：{isOn ? "あり" : "なし"}（押すと切り替え）
+          </button>
         </div>
       </div>
     </div>

@@ -13,6 +13,9 @@ import { RankingPage } from "./pages/RankingPage";
 import { ResultPage } from "./pages/ResultPage";
 import { SharePage } from "./pages/SharePage";
 import { TopPage } from "./pages/TopPage";
+import { unlockSoundOnClick } from "./sound/play";
+
+unlockSoundOnClick();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
