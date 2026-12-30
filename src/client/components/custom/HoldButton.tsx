@@ -30,10 +30,10 @@ export const HoldButton = ({ label, onHold }: Props) => {
       onPointerLeave={cancel}
       onPointerCancel={cancel}
       onContextMenu={(event) => event.preventDefault()}
-      className="relative touch-none overflow-hidden rounded-full border-2 border-k-white/60 px-6 py-3 text-sm font-bold text-k-white select-none"
+      className="relative touch-none overflow-hidden rounded-xl border-2 border-k-brown px-6 py-3 text-sm font-bold text-k-brown select-none"
     >
       <span
-        className="absolute inset-0 origin-left bg-k-white/40"
+        className="absolute inset-0 origin-left bg-k-brown/20"
         style={{
           transform: `scaleX(${isHolding ? 1 : 0})`,
           transition: isHolding ? `transform ${HOLD_MS}ms linear` : "none",

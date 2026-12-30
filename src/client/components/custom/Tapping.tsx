@@ -5,13 +5,13 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from "react";
+import { toast } from "sonner";
 
-type Coin = {
+type Popup = {
   id: number;
   x: number;
   y: number;
   flyX: string;
-  flyY: string;
 };
 
 type Props = {
@@ -23,9 +23,8 @@ export const Tapping = ({ seconds, onFinish }: Props) => {
   const [countdown, setCountdown] = useState(3);
   const [timeLeft, setTimeLeft] = useState(seconds);
   const [taps, setTaps] = useState(0);
-  const [coins, setCoins] = useState<Coin[]>([]);
-  const bagRef = useRef<HTMLImageElement>(null);
-  const nextCoinId = useRef(0);
+  const [popups, setPopups] = useState<Popup[]>([]);
+  const nextPopupId = useRef(0);
 
   const isReady = countdown > 0;
   const isFinished = timeLeft === 0;
@@ -41,91 +40,65 @@ export const Tapping = ({ seconds, onFinish }: Props) => {
 
   useEffect(() => {
     if (!isFinished) return;
-    const timer = setTimeout(() => onFinish(taps), 1500);
+    toast("おしまい!!");
+    const timer = setTimeout(() => onFinish(taps), 2000);
     return () => clearTimeout(timer);
   }, [isFinished, taps, onFinish]);
 
   // 小さい手でも外さないように、画面のどこを叩いても数える
   const handleTap = (event: PointerEvent) => {
     if (isReady || isFinished) return;
-    setTaps((prev) => prev + 1);
-
-    const tilt = taps % 2 === 0 ? 8 : -8;
-    bagRef.current?.animate(
-      [
-        { transform: `scale(1.2, 0.75) rotate(${tilt}deg)` },
-        { transform: `scale(0.92, 1.1) rotate(${-tilt / 2}deg)` },
-        { transform: "none" },
-      ],
-      { duration: 180, easing: "ease-out" },
-    );
-
-    const newCoins = Array.from({ length: 3 }, () => ({
-      id: nextCoinId.current++,
+    const popup = {
+      id: nextPopupId.current++,
       x: event.clientX,
       y: event.clientY,
-      flyX: `${Math.random() * 300 - 150}px`,
-      flyY: `${-120 - Math.random() * 160}px`,
-    }));
-    setCoins((prev) => [...prev, ...newCoins]);
+      flyX: `${Math.random() * 200 - 100}px`,
+    };
+    setTaps((prev) => prev + 1);
+    setPopups((prev) => [...prev, popup]);
     setTimeout(() => {
-      setCoins((prev) => prev.filter((coin) => !newCoins.includes(coin)));
-    }, 700);
+      setPopups((prev) => prev.filter((p) => p.id !== popup.id));
+    }, 800);
   };
 
   return (
     <div
       onPointerDown={handleTap}
-      className="fixed inset-0 flex touch-none flex-col items-center justify-center gap-6 overflow-hidden bg-k-light-white p-6 font-black select-none"
+      className="fixed inset-0 flex touch-none flex-col items-center justify-center overflow-hidden select-none"
     >
-      <div className="h-8 w-full max-w-sm overflow-hidden rounded-full border-4 border-k-brown bg-white">
-        <div
-          className="h-full bg-k-red"
-          style={{
-            width: isReady ? "100%" : "0%",
-            transition: isReady ? "none" : `width ${seconds}s linear`,
-          }}
-        />
-      </div>
-      <p className="text-7xl text-k-red">
-        {taps}
-        <span className="ml-2 text-3xl text-k-brown">かい</span>
-      </p>
+      <h1
+        className={`mb-6 text-2xl ${timeLeft === 1 ? "text-k-light-red" : ""}`}
+      >
+        のこり : {timeLeft} びょう
+      </h1>
+      <p className="mb-4 text-4xl font-black">{taps}かい</p>
       <img
-        ref={bagRef}
         src="/image/otoshidama.png"
         alt=""
-        draggable={false}
-        className="pointer-events-none h-80 w-80"
+        className={`pointer-events-none h-72 w-72 transition-all duration-75 ${taps % 2 === 1 ? "rotate-12" : "-rotate-12"}`}
       />
-      <p className="text-3xl text-k-brown">たたけ たたけ！</p>
-
-      {coins.map((coin) => (
+      {popups.map((popup) => (
         <span
-          key={coin.id}
-          className="animate-coin pointer-events-none fixed -mt-4 -ml-4 h-8 w-8 rounded-full border-4 border-amber-500 bg-k-yellow"
+          key={popup.id}
+          className="animate-fly-and-fade pointer-events-none absolute text-2xl font-bold text-k-light-red"
           style={
             {
-              left: coin.x,
-              top: coin.y,
-              "--fly-x": coin.flyX,
-              "--fly-y": coin.flyY,
+              left: popup.x,
+              top: popup.y - 20,
+              "--fly-x": popup.flyX,
             } as CSSProperties
           }
-        />
-      ))}
-
-      {(isReady || isFinished) && (
-        <p
-          key={countdown}
-          className="absolute inset-0 flex items-center justify-center bg-k-red/90 text-k-yellow"
         >
-          <span
-            className={`animate-pop ${isReady ? "text-[12rem]" : "text-6xl"}`}
-          >
-            {isReady ? countdown : "おしまい！"}
-          </span>
-        </p>
+          +1
+        </span>
+      ))}
+      <p className="mt-16 animate-bounce text-3xl font-bold text-k-red">
+        ポチぶくろを れんだ!!!
+      </p>
+      {isReady && (
+        <div className="absolute inset-0 flex items-center justify-center bg-k-light-black/90 text-9xl font-bold text-k-dark-white">
+          {countdown}
+        </div>
       )}
     </div>
   );
